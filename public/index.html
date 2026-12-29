@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YesTonite | Evening Geo-Query &amp; Anti-Abuse Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --velvet: #1e0716;
+      --velvet-deep: #14040f;
+      --plush-glass: rgba(46, 13, 34, 0.62);
+      --glass-border: rgba(255, 232, 242, 0.13);
+      --glass-highlight: inset 0 1px 0 rgba(255, 232, 242, 0.12);
+      --hot-pink: #ff3d9a;
+      --hot-pink-hover: #ff5aa9;
+      --champagne: #ffd27a;
+      --mint: #5be3a8;
+      --lilac: #c6a4ff;
+      --danger: #ff5a5f;
+      --blush: #ffe8f2;
+      --mauve: #d8a6c2;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--velvet-deep);
+      color: var(--blush);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    .canvas-shell {
+      position: relative;
+      background-color: var(--velvet);
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    .canvas-shell::before {
+      content: "";
+      position: fixed;
+      top: -60px;
+      left: -40px;
+      right: -40px;
+      height: 360px;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(62% 72% at 78% 8%, rgba(255, 61, 154, 0.22) 0%, rgba(122, 42, 94, 0.14) 44%, rgba(30, 7, 22, 0) 80%),
+        radial-gradient(48% 58% at 18% 12%, rgba(255, 210, 122, 0.11) 0%, rgba(30, 7, 22, 0) 72%);
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .font-display {
+      font-family: "Fraunces", Georgia, serif;
+      letter-spacing: -0.03em;
+    }
+
+    .glass-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(30, 7, 22, 0.74);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wordmark {
+      font-size: 24px;
+      font-weight: 800;
+      font-style: italic;
+      color: var(--hot-pink);
+      line-height: 1;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 232, 242, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      color: var(--blush);
+    }
+
+    .glass-panel {
+      background: var(--plush-glass);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: var(--glass-highlight), 0 14px 36px rgba(10, 2, 8, 0.36);
+    }
+
+    .glass-inset {
+      background: rgba(18, 4, 14, 0.56);
+      border: 1px solid rgba(255, 232, 242, 0.09);
+      border-radius: 12px;
+    }
+
+    .glass-float {
+      background: rgba(38, 10, 28, 0.78);
+      border: 1px solid rgba(255, 232, 242, 0.14);
+      border-radius: 12px;
+    }
+
+    .hero {
+      padding: 28px 0 22px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero h1 {
+      margin: 10px 0 6px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.15;
+      color: var(--blush);
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 660px;
+      color: var(--mauve);
+      font-size: 14px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      padding-bottom: 56px;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .control-panel {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mauve);
+      margin: 0 0 10px;
+    }
+
+    .preset-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preset-card {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 232, 242, 0.1);
+      background: rgba(20, 4, 15, 0.48);
+      color: var(--mauve);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .preset-card:hover {
+      border-color: rgba(255, 232, 242, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .preset-card.active {
+      background: rgba(255, 61, 154, 0.14);
+      border-color: rgba(255, 61, 154, 0.68);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 242, 0.14);
+      color: var(--blush);
+    }
+
+    .preset-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blush);
+    }
+
+    .preset-sub {
+      font-size: 12px;
+      margin-top: 2px;
+      color: var(--mauve);
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--glass-border);
+      margin: 0;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: var(--mauve);
+    }
+
+    .custom-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(20, 4, 15, 0.72);
+      border: 1px solid var(--glass-border);
+      color: var(--blush);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .custom-select:focus,
+    button:focus-visible {
+      outline: 2px solid var(--hot-pink);
+      outline-offset: 2px;
+      border-color: var(--hot-pink);
+    }
+
+    .sort-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sort-btn {
+      padding: 9px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 232, 242, 0.12);
+      background: rgba(20, 4, 15, 0.5);
+      color: var(--mauve);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sort-btn.active {
+      background: rgba(255, 61, 154, 0.15);
+      border-color: rgba(255, 61, 154, 0.7);
+      color: var(--blush);
+    }
+
+    .btn-pill-primary {
+      width: 100%;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 9999px;
+      background-color: var(--hot-pink);
+      color: var(--velvet-deep);
+      font-size: 14px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease;
+    }
+
+    .btn-pill-primary:hover {
+      background-color: var(--hot-pink-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-pill-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-pill-ghost {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 232, 242, 0.06);
+      color: var(--blush);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-pill-ghost:hover {
+      border-color: rgba(255, 61, 154, 0.6);
+      background: rgba(255, 61, 154, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .btn-pill-danger {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 90, 95, 0.55);
+      background: rgba(255, 90, 95, 0.18);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-pill-danger:hover {
+      background: rgba(255, 90, 95, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .workspace-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (max-width: 680px) {
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .telemetry-cell {
+      padding: 16px 18px;
+      border-right: 1px solid var(--glass-border);
+    }
+
+    .telemetry-cell:last-child {
+      border-right: 0;
+    }
+
+    @media (max-width: 680px) {
+      .telemetry-cell:nth-child(2n) { border-right: 0; }
+      .telemetry-cell:nth-child(1), .telemetry-cell:nth-child(2) { border-bottom: 1px solid var(--glass-border); }
+    }
+
+    .telemetry-label {
+      font-size: 12px;
+      color: var(--mauve);
+    }
+
+    .telemetry-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+      line-height: 1.15;
+    }
+
+    .telemetry-sub {
+      font-size: 12px;
+      color: var(--mauve);
+      margin-top: 3px;
+    }
+
+    .tab-strip {
+      display: flex;
+      gap: 24px;
+      padding: 0 20px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .tab-strip::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      position: relative;
+      background: transparent;
+      border: 0;
+      padding: 14px 2px;
+      color: var(--mauve);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .tab-btn:hover,
+    .tab-btn.active {
+      color: var(--blush);
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 9999px;
+      background-color: var(--hot-pink);
+    }
+
+    .tab-panel {
+      padding: 20px;
+    }
+
+    .hidden { display: none !important; }
+
+    .geo-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .geo-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .map-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .map-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .member-card {
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .member-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .member-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sql-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .code-frame {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .code-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 232, 242, 0.08);
+      background: rgba(255, 232, 242, 0.03);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .code-pane {
+      margin: 0;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      overflow-x: auto;
+      color: var(--blush);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 232, 242, 0.18) transparent;
+    }
+
+    .sql-kw { color: #ff69b4; font-weight: 600; }
+    .sql-fn { color: #ffd27a; }
+    .sql-param { color: #5be3a8; font-weight: 600; }
+    .sql-str { color: #c6a4ff; }
+    .sql-cm { color: #a97c98; font-style: italic; }
+
+    .explain-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(255, 232, 242, 0.08);
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .dot-mint { width: 8px; height: 8px; border-radius: 9999px; background-color: var(--mint); display: inline-block; }
+    .dot-pink { width: 8px; height: 8px; border-radius: 9999px; background-color: var(--hot-pink); display: inline-block; }
+
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes hotspotPulse {
+      0% { transform: scale(1); opacity: 0.72; }
+      100% { transform: scale(2.3); opacity: 0; }
+    }
+    .radar-sweep { transform-origin: 160px 135px; animation: radarSpin 11s linear infinite; }
+    .pulse-ring { transform-box: fill-box; transform-origin: center; animation: hotspotPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+
+    .rl-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .rl-row {
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px 11px 0;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    th {
+      font-size: 12px;
+      color: var(--mauve);
+      font-weight: 700;
+    }
+
+    .audit-box {
+      margin-top: 16px;
+      padding: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: rgba(46, 13, 34, 0.9);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 61, 154, 0.6);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 242, 0.16), 0 12px 30px rgba(0, 0, 0, 0.45);
+      color: var(--blush);
+      padding: 10px 16px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.18s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="canvas-shell">
+    <header class="glass-header">
+      <div class="container header-inner">
+        <div class="brand-group">
+          <span class="font-display wordmark">yestonite</span>
+          <span class="glass-pill" style="color: var(--mauve);">Backend Engineering Workbench</span>
+        </div>
+        <div class="pill-row">
+          <span class="glass-pill">
+            <span class="dot-mint"></span> PostGIS Indexed: <strong id="hdr-latency" style="color: var(--champagne);">4.2 ms</strong>
+          </span>
+          <span class="glass-pill">
+            <span class="dot-pink"></span> Burst Limiter: <strong>Active</strong>
+          </span>
+          <span class="glass-pill" style="color: var(--mauve);">UTC+1 London Overlap</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-layer container">
+      <section class="hero">
+        <div>
+          <span class="glass-pill" style="color: var(--champagne);">
+            <span class="dot-mint"></span> Internal Trust-Safety &amp; Geospatial Console
+          </span>
+          <h1 class="font-display">
+            Evening Geo-Query &amp; <span style="font-style: italic; color: var(--hot-pink);">Anti-Abuse</span> Guardrail
+          </h1>
+          <p>
+            Models peak evening city traffic for YesTonite: parameterized PostGIS bounding-box queries, no-swipe first-message burst rate limiting, and human moderation triage with append-only audit logs.
+          </p>
+        </div>
+        <span class="glass-pill" style="color: var(--mauve);">
+          TypeScript · Node.js · PostGIS
+        </span>
+      </section>
+
+      <div class="main-grid">
+        <!-- Left Frosted Control Column -->
+        <aside class="glass-panel control-panel">
+          <div>
+            <h2 class="section-eyebrow">1. Evening Traffic Scenario</h2>
+            <div id="preset-list" class="preset-stack">
+              <button type="button" data-preset="london" class="preset-card active">
+                <div class="preset-title">London Friday 21:00</div>
+                <div class="preset-sub">2,400 active nearby · Soho / Shoreditch spike</div>
+              </button>
+              <button type="button" data-preset="nyc" class="preset-card">
+                <div class="preset-title">New York Saturday 22:30</div>
+                <div class="preset-sub">4,100 active nearby · Lower East Side peak</div>
+              </button>
+              <button type="button" data-preset="spam" class="preset-card">
+                <div class="preset-title">First-Message Spam Burst</div>
+                <div class="preset-sub">3 scripted accounts blasting 42 new chats/min</div>
+              </button>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="field-group">
+            <h2 class="section-eyebrow" style="margin-bottom: 0;">2. Query &amp; Guardrail Controls</h2>
+
+            <div>
+              <div class="field-header">
+                <label for="radius-select">Discovery Radius</label>
+                <strong id="radius-label" style="color: var(--champagne);">15 km</strong>
+              </div>
+              <select id="radius-select" class="custom-select">
+                <option value="5">5 km (Walkable / Here Now)</option>
+                <option value="15" selected>15 km (City Core)</option>
+                <option value="25">25 km (Greater Metro)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="field-header"><span>Feed Sort Priority</span></div>
+              <div class="sort-grid">
+                <button type="button" data-sort="out_tonight" class="sort-btn active">
+                  <span class="dot-mint"></span> Out tonight
+                </button>
+                <button type="button" data-sort="online" class="sort-btn">
+                  <span class="dot-pink"></span> Online first
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="field-header">
+                <label for="rate-select">First-Message Rate Limit</label>
+                <strong id="rate-label" style="color: var(--champagne);">5 / min</strong>
+              </div>
+              <select id="rate-select" class="custom-select">
+                <option value="3">Strict: 3 new chats / min</option>
+                <option value="5" selected>Balanced: 5 new chats / min</option>
+                <option value="10">Relaxed: 10 new chats / min</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="simulate-btn" type="button" class="btn-pill-primary">
+            Simulate Evening Load &amp; Triage
+          </button>
+        </aside>
+
+        <!-- Right Output Workspace -->
+        <section class="workspace-col">
+          <!-- Telemetry Strip -->
+          <div class="glass-panel telemetry-grid">
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Indexed Geo-Query</div>
+              <div id="metric-latency" class="telemetry-value" style="color: var(--champagne);">4.2 ms</div>
+              <div id="metric-seq" class="telemetry-sub">vs 148.4 ms seq scan</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Nearby "Out Tonight"</div>
+              <div id="metric-matches" class="telemetry-value" style="color: var(--mint);">182</div>
+              <div class="telemetry-sub">approx. distance only</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Blocked Spam Bursts</div>
+              <div id="metric-blocked" class="telemetry-value" style="color: var(--hot-pink);">14</div>
+              <div class="telemetry-sub">sliding window 60s</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Triage Queue</div>
+              <div id="metric-flagged" class="telemetry-value" style="color: var(--danger);">3 Flagged</div>
+              <div class="telemetry-sub">2-tap report + auto</div>
+            </div>
+          </div>
+
+          <!-- Tabbed Panel -->
+          <div class="glass-panel" style="overflow: hidden;">
+            <div class="tab-strip" role="tablist">
+              <button type="button" data-tab="geo" class="tab-btn active" role="tab">1. Geo-Query &amp; Index Plan</button>
+              <button type="button" data-tab="ratelimit" class="tab-btn" role="tab">2. First-Message Rate Limiter</button>
+              <button type="button" data-tab="triage" class="tab-btn" role="tab">3. Moderation Triage Queue</button>
+            </div>
+
+            <!-- Tab 1 -->
+            <div id="panel-geo" class="tab-panel">
+              <div class="geo-grid">
+                <!-- Geospatial Map Viewport -->
+                <div class="glass-inset map-card">
+                  <div class="map-top">
+                    <div>
+                      <div id="radar-city" style="font-weight: 700; font-size: 14px;">London · 15 km</div>
+                      <div id="radar-coords" style="font-size: 12px; color: var(--mauve);">51.5136 N, 0.1365 W</div>
+                    </div>
+                    <div class="glass-pill" style="color: var(--mauve); padding: 4px 10px;">
+                      <span class="dot-mint"></span> Out
+                      <span class="dot-pink" style="margin-left: 4px;"></span> Online
+                    </div>
+                  </div>
+
+                  <svg id="radar-svg" viewBox="0 0 320 270" style="width: 100%; height: auto; max-height: 250px;" role="img" aria-label="Geospatial discovery viewport">
+                    <defs>
+                      <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ff3d9a" stop-opacity="0.16" />
+                        <stop offset="65%" stop-color="#7a2a5e" stop-opacity="0.06" />
+                        <stop offset="100%" stop-color="#14040f" stop-opacity="0" />
+                      </radialGradient>
+                      <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ff3d9a" stop-opacity="0.28" />
+                        <stop offset="100%" stop-color="#ff3d9a" stop-opacity="0" />
+                      </linearGradient>
+                      <clipPath id="mapClip">
+                        <circle cx="160" cy="135" r="112" />
+                      </clipPath>
+                    </defs>
+                    <circle cx="160" cy="135" r="112" fill="url(#radarGlow)" />
+                    <g clip-path="url(#mapClip)">
+                      <g stroke="rgba(255,232,242,0.05)" stroke-width="1">
+                        <line x1="40" y1="60" x2="280" y2="95" />
+                        <line x1="40" y1="105" x2="280" y2="140" />
+                        <line x1="40" y1="150" x2="280" y2="185" />
+                        <line x1="40" y1="195" x2="280" y2="230" />
+                        <line x1="95" y1="20" x2="70" y2="250" />
+                        <line x1="155" y1="20" x2="130" y2="250" />
+                        <line x1="215" y1="20" x2="190" y2="250" />
+                      </g>
+                      <path id="river-path" d="M 35 178 C 88 175, 118 145, 165 152 C 212 158, 238 132, 288 142" fill="none" stroke="rgba(198,164,255,0.22)" stroke-width="10" stroke-linecap="round" />
+                      <path id="river-core" d="M 35 178 C 88 175, 118 145, 165 152 C 212 158, 238 132, 288 142" fill="none" stroke="rgba(198,164,255,0.34)" stroke-width="1.5" stroke-dasharray="4 4" />
+                      <path class="radar-sweep" d="M 160 135 L 160 23 A 112 112 0 0 1 257 79 Z" fill="url(#sweepGrad)" />
+                    </g>
+                    <circle cx="160" cy="135" r="112" fill="none" stroke="rgba(255,232,242,0.16)" stroke-width="1" stroke-dasharray="3 4" />
+                    <circle cx="160" cy="135" r="74" fill="none" stroke="rgba(255,232,242,0.14)" stroke-width="1" />
+                    <circle cx="160" cy="135" r="36" fill="none" stroke="rgba(255,61,154,0.38)" stroke-width="1.2" />
+                    <text id="ring-outer-lbl" x="164" y="34" fill="#d8a6c2" font-size="11" font-weight="600">15 km</text>
+                    <text id="ring-mid-lbl" x="164" y="72" fill="#d8a6c2" font-size="11">10 km</text>
+                    <text id="ring-inner-lbl" x="164" y="109" fill="#ff9ccb" font-size="11">5 km</text>
+                    <circle cx="160" cy="135" r="8" fill="rgba(255,210,122,0.22)" />
+                    <circle cx="160" cy="135" r="4" fill="#ffd27a" stroke="#14040f" stroke-width="1.5" />
+                    <g id="radar-dots"></g>
+                  </svg>
+
+                  <div class="glass-float member-card">
+                    <div class="member-left">
+                      <div id="mc-avatar" class="member-avatar">48</div>
+                      <div style="min-width: 0;">
+                        <div id="mc-title" style="font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Member #4812 · Soho</div>
+                        <div id="mc-sub" style="font-size: 12px; color: var(--mauve);">Approx. 1.2 km · Out tonight</div>
+                      </div>
+                    </div>
+                    <span id="mc-badge" class="glass-pill" style="padding: 3px 10px; font-size: 12px;">Out tonight</span>
+                  </div>
+                </div>
+
+                <!-- SQL Editor + Visual EXPLAIN -->
+                <div class="sql-col">
+                  <div class="glass-inset code-frame">
+                    <div class="code-header">
+                      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+                        <span class="dot-mint"></span>
+                        <strong>postgis_nearby_query.sql</strong>
+                        <span class="glass-pill" style="color: var(--mint); padding: 2px 8px;">GIST + Partial Index</span>
+                      </div>
+                      <button id="copy-sql-btn" type="button" class="btn-pill-ghost">Copy SQL</button>
+                    </div>
+                    <pre id="sql-preview" class="code-pane"></pre>
+                  </div>
+
+                  <div class="glass-inset explain-card">
+                    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px;">
+                      <strong style="color: var(--mauve); text-transform: uppercase; letter-spacing: 0.05em;">EXPLAIN ANALYZE · Execution Speedup</strong>
+                      <span id="speedup-pill" class="glass-pill" style="color: var(--champagne); padding: 2px 10px;">35.3x Faster</span>
+                    </div>
+
+                    <div>
+                      <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                        <span style="color: var(--mauve);">Naive Seq Scan (unindexed lat/lon)</span>
+                        <strong id="plan-seq" style="color: var(--danger);">148.4 ms</strong>
+                      </div>
+                      <div class="bar-track">
+                        <div style="width: 100%; height: 100%; background: var(--danger); border-radius: 9999px;"></div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                        <span>GIST Bounding-Box + Active Partial Index</span>
+                        <strong id="plan-idx" style="color: var(--mint);">4.2 ms · 182 rows</strong>
+                      </div>
+                      <div class="bar-track">
+                        <div id="idx-bar" style="width: 4%; height: 100%; background: var(--mint); border-radius: 9999px; transition: width 0.25s ease;"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2 -->
+            <div id="panel-ratelimit" class="tab-panel hidden">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                <div>
+                  <h3 style="margin: 0; font-size: 15px;">No-Swipe First-Message Abuse Shield</h3>
+                  <p style="margin: 4px 0 0; font-size: 13px; color: var(--mauve);">
+                    Caps rapid cold first-messages from new accounts with HTTP 429 while keeping replies inside existing chats unlimited and free.
+                  </p>
+                </div>
+                <button id="burst-test-btn" type="button" class="btn-pill-ghost">Fire Live Burst (+6 msgs)</button>
+              </div>
+              <div id="burst-result" class="glass-inset hidden" style="margin-top: 12px; padding: 12px 14px; font-size: 13px;"></div>
+              <div id="ratelimit-rows" class="rl-stack"></div>
+            </div>
+
+            <!-- Tab 3 -->
+            <div id="panel-triage" class="tab-panel hidden">
+              <h3 style="margin: 0; font-size: 15px;">Automated + 2-Tap Report Triage Queue</h3>
+              <p style="margin: 4px 0 0; font-size: 13px; color: var(--mauve);">
+                Quarantined accounts awaiting human review. Every decision persists to the append-only audit log below.
+              </p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Account</th>
+                      <th>Risk</th>
+                      <th>Source</th>
+                      <th>Trigger Reason</th>
+                      <th style="text-align: right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="triage-tbody"></tbody>
+                </table>
+              </div>
+              <div id="audit-container" class="glass-inset audit-box">
+                <div style="font-size: 12px; font-weight: 700; color: var(--mauve); text-transform: uppercase; letter-spacing: 0.05em;">
+                  Append-Only Moderation Audit Log
+                </div>
+                <div id="audit-list" style="margin-top: 8px; font-size: 12px; color: var(--mauve);">
+                  No actions recorded in this session yet. Click Shadow-Mute, Block, or Approve above.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      scenario: "london",
+      radiusKm: 15,
+      sort: "out_tonight",
+      rateLimitPerMin: 5,
+      selectedMemberIdx: 0,
+      latest: null,
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightSql(raw) {
+      const escaped = escapeHtml(raw);
+      return escaped
+        .replace(/(--.*)$/gm, '<span class="sql-cm">$1</span>')
+        .replace(/\b(SELECT|FROM|WHERE|AND|ORDER BY|DESC|LIMIT|AS|FALSE)\b/g, '<span class="sql-kw">$1</span>')
+        .replace(/\b(ROUND|ST_Distance|ST_MakePoint|ST_DWithin)\b/g, '<span class="sql-fn">$1</span>')
+        .replace(/(\$[123])\b/g, '<span class="sql-param">$1</span>')
+        .replace(/('active')/g, '<span class="sql-str">$1</span>');
+    }
+
+    function updateMemberCard(m) {
+      const avatar = document.getElementById("mc-avatar");
+      const badge = document.getElementById("mc-badge");
+      avatar.textContent = m.code;
+      document.getElementById("mc-title").textContent = `${m.name} · ${m.area}`;
+      document.getElementById("mc-sub").textContent = `Approx. ${m.approxKm} km · ${m.outTonight ? "Out tonight" : "Online now"}`;
+      if (m.outTonight) {
+        avatar.style.background = "rgba(91, 227, 168, 0.18)";
+        avatar.style.border = "1px solid rgba(91, 227, 168, 0.45)";
+        avatar.style.color = "var(--mint)";
+        badge.style.background = "rgba(91, 227, 168, 0.16)";
+        badge.style.color = "var(--mint)";
+        badge.textContent = "Out tonight";
+      } else {
+        avatar.style.background = "rgba(255, 61, 154, 0.18)";
+        avatar.style.border = "1px solid rgba(255, 61, 154, 0.45)";
+        avatar.style.color = "var(--hot-pink)";
+        badge.style.background = "rgba(255, 61, 154, 0.16)";
+        badge.style.color = "var(--hot-pink)";
+        badge.textContent = "Online";
+      }
+    }
+
+    function renderResult(data) {
+      state.latest = data;
+      const m = data.metrics;
+      const barPct = Math.max(3, Math.min(18, Math.round((m.indexedMs / m.seqScanMs) * 100)));
+
+      document.getElementById("hdr-latency").textContent = `${m.indexedMs.toFixed(1)} ms`;
+      document.getElementById("metric-latency").textContent = `${m.indexedMs.toFixed(1)} ms`;
+      document.getElementById("metric-seq").textContent = `vs ${m.seqScanMs.toFixed(1)} ms seq scan`;
+      document.getElementById("metric-matches").textContent = String(m.estimatedMatches);
+      document.getElementById("metric-blocked").textContent = String(m.blockedBursts);
+      document.getElementById("metric-flagged").textContent = `${m.pendingFlagged} Flagged`;
+
+      document.getElementById("plan-seq").textContent = `${m.seqScanMs.toFixed(1)} ms`;
+      document.getElementById("plan-idx").textContent = `${m.indexedMs.toFixed(1)} ms · ${m.estimatedMatches} rows`;
+      document.getElementById("speedup-pill").textContent = `${m.speedupX}x Faster`;
+      document.getElementById("idx-bar").style.width = `${barPct}%`;
+
+      document.getElementById("radar-city").textContent = `${data.city} · ${data.radiusKm} km`;
+      document.getElementById("radar-coords").textContent = data.coordsLabel;
+      document.getElementById("ring-outer-lbl").textContent = `${data.radiusKm} km`;
+      document.getElementById("ring-mid-lbl").textContent = `${Math.round(data.radiusKm * 0.66)} km`;
+      document.getElementById("ring-inner-lbl").textContent = `${Math.round(data.radiusKm * 0.33)} km`;
+      document.getElementById("river-path").setAttribute("d", data.riverPath);
+      document.getElementById("river-core").setAttribute("d", data.riverPath);
+
+      document.getElementById("radius-label").textContent = `${data.radiusKm} km`;
+      document.getElementById("rate-label").textContent = `${data.rateLimitPerMin} / min`;
+
+      const members = data.members || [];
+      if (state.selectedMemberIdx >= members.length) state.selectedMemberIdx = 0;
+
+      const dotsEl = document.getElementById("radar-dots");
+      dotsEl.innerHTML = members.map((mem, idx) => {
+        const selected = idx === state.selectedMemberIdx;
+        const color = mem.outTonight ? "#5be3a8" : "#ff3d9a";
+        return `
+          <g style="cursor:pointer" data-dot-idx="${idx}">
+            ${mem.outTonight ? `<circle class="pulse-ring" cx="${mem.x}" cy="${mem.y}" r="6" fill="none" stroke="${color}" stroke-width="1.2" />` : ""}
+            ${selected ? `<circle cx="${mem.x}" cy="${mem.y}" r="10" fill="none" stroke="#ffd27a" stroke-width="1.5" stroke-dasharray="2 2" />` : ""}
+            <circle cx="${mem.x}" cy="${mem.y}" r="${mem.outTonight ? 5.5 : 4.5}" fill="${color}" stroke="#14040f" stroke-width="1.6" />
+          </g>
+        `;
+      }).join("");
+
+      dotsEl.querySelectorAll("g[data-dot-idx]").forEach((g) => {
+        g.addEventListener("click", () => {
+          state.selectedMemberIdx = Number(g.dataset.dotIdx);
+          renderResult(state.latest);
+        });
+      });
+
+      if (members[state.selectedMemberIdx]) {
+        updateMemberCard(members[state.selectedMemberIdx]);
+      }
+
+      document.getElementById("sql-preview").innerHTML = highlightSql(data.sql);
+
+      // Rate limit rows
+      const rlEl = document.getElementById("ratelimit-rows");
+      rlEl.innerHTML = data.rateLimitStatus.map((row) => `
+        <div class="glass-inset rl-row">
+          <div>
+            <div style="font-weight: 700;">${escapeHtml(row.label)}</div>
+            <div style="font-size: 12px; color: var(--mauve);">Window usage: <strong>${escapeHtml(row.windowUsed)} / ${escapeHtml(row.windowCap)}</strong></div>
+          </div>
+          <span class="glass-pill" style="background: ${row.blocked ? "rgba(255,90,95,0.16)" : "rgba(91,227,168,0.14)"}; color: ${row.blocked ? "var(--danger)" : "var(--mint)"};">
+            ${escapeHtml(row.status)}
+          </span>
+        </div>
+      `).join("");
+
+      // Triage queue
+      const tbody = document.getElementById("triage-tbody");
+      tbody.innerHTML = data.queue.map((item) => `
+        <tr>
+          <td style="font-weight: 700;">${escapeHtml(item.id)}</td>
+          <td style="font-weight: 800; color: ${item.score >= 85 ? "var(--danger)" : "var(--champagne)"};">${item.score}/100</td>
+          <td style="color: var(--mauve);">${escapeHtml(item.source)}</td>
+          <td style="color: var(--mauve);">${escapeHtml(item.reason)}</td>
+          <td style="text-align: right; white-space: nowrap;">
+            ${item.status === "Pending" ? `
+              <button data-act="shadow_mute" data-id="${escapeHtml(item.id)}" class="triage-act btn-pill-ghost" style="margin-right: 4px;">Shadow-Mute</button>
+              <button data-act="block" data-id="${escapeHtml(item.id)}" class="triage-act btn-pill-danger" style="margin-right: 4px;">Block</button>
+              <button data-act="approve" data-id="${escapeHtml(item.id)}" class="triage-act btn-pill-ghost">Approve</button>
+            ` : `
+              <span class="glass-pill" style="color: var(--mint);">${escapeHtml(item.status)}</span>
+            `}
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll(".triage-act").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const accountId = btn.dataset.id;
+          const action = btn.dataset.act;
+          await sendModerationAction(accountId, action);
+        });
+      });
+
+      // Audit log
+      const auditEl = document.getElementById("audit-list");
+      if (data.auditLog && data.auditLog.length > 0) {
+        auditEl.innerHTML = data.auditLog.map((e) => `
+          <div style="padding: 6px 0; border-bottom: 1px solid rgba(255,232,242,0.06);">
+            <strong style="color: var(--blush);">${escapeHtml(e.timestamp)}</strong> ·
+            <strong style="color: var(--champagne);">${escapeHtml(e.accountId)}</strong> ->
+            <strong style="color: var(--mint);">${escapeHtml(e.action)}</strong> (${escapeHtml(e.note)})
+          </div>
+        `).join("");
+      }
+    }
+
+    async function fetchGeoQuery(showNotify = false) {
+      const res = await fetch("/api/geo-query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scenario: state.scenario,
+          radiusKm: state.radiusKm,
+          sort: state.sort,
+          rateLimitPerMin: state.rateLimitPerMin,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || "Query failed");
+        return;
+      }
+      renderResult(json.result);
+      if (showNotify) showToast(`Simulated ${json.result.city} (${json.result.radiusKm} km)`);
+    }
+
+    async function sendModerationAction(accountId, action) {
+      const res = await fetch("/api/moderation/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scenario: state.scenario,
+          accountId,
+          action,
+          moderatorNote: "Actioned from YesTonite Guardrail Console",
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || "Action failed");
+        return;
+      }
+      showToast(`${accountId} -> ${json.outcome.auditEntry.action}`);
+      await fetchGeoQuery(false);
+    }
+
+    async function fireBurst() {
+      const res = await fetch("/api/messages/simulate-burst", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accountId: "usr_new_402",
+          accountAgeHours: 2,
+          isReply: false,
+          messageCount: 6,
+          rateLimitPerMin: state.rateLimitPerMin,
+          sampleMessage: "Hey check out t.me/fast_vip_tonight",
+        }),
+      });
+      const json = await res.json();
+      const ev = json.evaluation;
+      const box = document.getElementById("burst-result");
+      box.classList.remove("hidden");
+      box.innerHTML = `<strong style="color: ${ev.quarantined ? "var(--danger)" : "var(--mint)"};">HTTP ${ev.httpStatus}</strong> · Risk ${ev.riskScore}/100 · ${escapeHtml(ev.decision)} (Window: ${ev.windowUsed}/${ev.windowLimit})`;
+      showToast(`Burst evaluated: HTTP ${ev.httpStatus}`);
+      await fetchGeoQuery(false);
+    }
+
+    // Bindings
+    document.querySelectorAll("#preset-list .preset-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#preset-list .preset-card").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.scenario = btn.dataset.preset;
+        state.selectedMemberIdx = 0;
+        fetchGeoQuery(false);
+      });
+    });
+
+    document.querySelectorAll(".sort-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sort-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.sort = btn.dataset.sort;
+        fetchGeoQuery(false);
+      });
+    });
+
+    document.getElementById("radius-select").addEventListener("change", (e) => {
+      state.radiusKm = Number(e.target.value);
+      fetchGeoQuery(false);
+    });
+
+    document.getElementById("rate-select").addEventListener("change", (e) => {
+      state.rateLimitPerMin = Number(e.target.value);
+      fetchGeoQuery(false);
+    });
+
+    document.getElementById("simulate-btn").addEventListener("click", () => fetchGeoQuery(true));
+    document.getElementById("burst-test-btn").addEventListener("click", () => fireBurst());
+
+    document.getElementById("copy-sql-btn").addEventListener("click", () => {
+      if (state.latest && navigator.clipboard) {
+        navigator.clipboard.writeText(state.latest.sql).catch(() => {});
+        showToast("Parameterized PostGIS SQL copied");
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["geo", "ratelimit", "triage"].forEach((t) => {
+          document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
+        });
+      });
+    });
+
+    // Initial load
+    fetch("/api/state")
+      .then((r) => r.json())
+      .then((data) => renderResult(data.result))
+      .catch(() => showToast("Failed to load initial state"));
+  </script>
+</body>
+</html>
